@@ -235,7 +235,7 @@ export const homePage = ({ lang, feed = null }) => {
   const dateline = dayLabel(f.date, { weekday: true });
   return shell(
     'library: search an encyclopedia and read it',
-    `<div class="home">${logo(lang)}<p class="tag">Search an encyclopedia and read the articles in a clean page. Articles come from Wikipedia.</p>${searchBox('', lang, true)}<div class="chips"><a class="chip" href="${esc(randomPath(lang))}" rel="nofollow">${ICON.book(14)}Random article</a><a class="chip" href="${esc(searchPath('Ljubljana', lang))}">${ICON.search(14)}Ljubljana</a><a class="chip" href="${esc(searchPath('Marie Curie', lang))}">${ICON.search(14)}Marie Curie</a><a class="chip" href="${esc(searchPath('Black hole', lang))}">${ICON.search(14)}Black hole</a></div>${langMenu(lang, (c) => `/?lang=${c}`)}</div><main class="feed">${
+    `<header class="top">${logo(lang)}${langMenu(lang, (c) => `/?lang=${c}`)}</header><div class="home"><p class="tag">Search an encyclopedia and read the articles in a clean page. Articles come from Wikipedia.</p>${searchBox('', lang, true)}<div class="chips"><a class="chip" href="${esc(randomPath(lang))}" rel="nofollow">${ICON.book(14)}Random article</a><a class="chip" href="${esc(searchPath('Ljubljana', lang))}">${ICON.search(14)}Ljubljana</a><a class="chip" href="${esc(searchPath('Marie Curie', lang))}">${ICON.search(14)}Marie Curie</a><a class="chip" href="${esc(searchPath('Black hole', lang))}">${ICON.search(14)}Black hole</a></div></div><main class="feed">${
       blocks.length && dateline ? `<p class="dateline" lang="en" dir="ltr">${esc(dateline)}</p>` : ''
     }${blocks.join('')}${discoverBlock(lang)}${homeAttribution(lang, blocks.length > 0)}</main>`,
     { lang },
@@ -275,7 +275,8 @@ export function articlePage({ article, related = [], lang, origin }) {
     .join('');
   const credit = thumbnail ? filePage(thumbnail.src) : null;
   const byLang = new Map(languages.map((l) => [l.lang, l.title]));
-  const hrefFor = (c) => (byLang.has(c) ? wikiPath(byLang.get(c), c) : searchPath(title, c));
+  // The same article in that language when it exists, otherwise that language's home page (never a search).
+  const hrefFor = (c) => (byLang.has(c) ? wikiPath(byLang.get(c), c) : `/?lang=${c}`);
   const dims = thumbnail?.width && thumbnail?.height ? ` width="${thumbnail.width}" height="${thumbnail.height}"` : '';
   return shell(
     `${title}: library`,
@@ -294,7 +295,7 @@ export function articlePage({ article, related = [], lang, origin }) {
 export const notFoundPage = ({ title, lang }) =>
   shell(
     'Article not found: library',
-    `${topBar({ q: title, lang, hrefFor: (c) => searchPath(title, c) })}<main class="nf"><h1>No article called “${esc(title)}”</h1><p>There is no ${esc(LANGS[lang])} article with exactly that title. Search for it instead:</p><p><a class="btn" href="${esc(searchPath(title, lang))}">Search for “${esc(title)}”</a></p></main>`,
+    `${topBar({ q: title, lang, hrefFor: (c) => `/?lang=${c}` })}<main class="nf"><h1>No article called “${esc(title)}”</h1><p>There is no ${esc(LANGS[lang])} article with exactly that title. Search for it instead:</p><p><a class="btn" href="${esc(searchPath(title, lang))}">Search for “${esc(title)}”</a></p></main>`,
     { lang, noindex: true },
   );
 

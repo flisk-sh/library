@@ -68,3 +68,42 @@ describe('language pill', () => {
     expect(html).not.toMatch(/navigator\.|languages/);
   });
 });
+
+describe('language pill links', () => {
+  test('a translated article links each row to the same article in that language', async () => {
+    const pill = pillOf(await (await get('/wiki/Ljubljana?lang=en')).text());
+    const rows = Object.fromEntries(rowsOf(pill).map((r) => [r.lang, r.href]));
+    expect(rows.de).toBe('/wiki/Ljubljana?lang=de');
+    expect(rows.uk).toContain('?lang=uk');
+    expect(rows.uk).not.toContain('/?q=');
+  });
+
+  test('an untranslated language on an article links to that language home page, not a search', async () => {
+    const pill = pillOf(await (await get('/wiki/Ljubljana?lang=en')).text());
+    const rows = Object.fromEntries(rowsOf(pill).map((r) => [r.lang, r.href]));
+    expect(rows.fr).toBe('/?lang=fr');
+    expect(rows.ja).toBe('/?lang=ja');
+    expect(Object.values(rows).some((h) => h.includes('q='))).toBe(false);
+  });
+
+  test('the not-found page links every row to that language home page', async () => {
+    const html = await (await get('/wiki/Zz_no_such_article_zz?lang=en')).text();
+    const rows = rowsOf(pillOf(html));
+    expect(rows.length).toBe(Object.keys(LANGS).length);
+    expect(rows.map((r) => r.href)).toEqual(Object.keys(LANGS).map((c) => `/?lang=${c}`));
+  });
+
+  test('the home page has the pill inside its header bar, not in the body', async () => {
+    const html = await (await get('/?lang=en')).text();
+    const header = /<header class="top">[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+    expect(header).toContain('<details class="lang">');
+    expect(html.match(/<details class="lang">/g)).toHaveLength(1);
+  });
+});
+
+describe('language pill on results', () => {
+  test('each row keeps the same search and switches only the language', async () => {
+    const rows = rowsOf(pillOf(await (await get('/?q=Ljubljana&lang=es')).text()));
+    expect(rows.map((r) => r.href)).toEqual(Object.keys(LANGS).map((c) => `/?q=Ljubljana&amp;lang=${c}`));
+  });
+});
