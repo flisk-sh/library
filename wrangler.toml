@@ -6,6 +6,10 @@ compatibility_date = "2026-10-01"
 # answers kept in the Cache API (search 1 hour, articles 6 hours, the home feed 1 hour).
 routes = [{ pattern = "library.flisk.si", custom_domain = true }]
 
+# Static files are answered by Cloudflare itself and do not count as Worker requests.
+[assets]
+directory = "./public"
+
 [vars]
 PUBLIC_ORIGIN = "https://library.flisk.si"
 
