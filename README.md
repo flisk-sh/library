@@ -34,5 +34,4 @@ The site publishes an OpenSearch descriptor at `https://library.flisk.si/opensea
 bun test
 bun run dev        # http://localhost:8802, live Wikipedia, in-memory cache
 bun run check      # wrangler dry-run bundle
-bun scripts/make-icon.js   # regenerate src/icon.js and src/icon-16.js
 ```
