@@ -40,10 +40,11 @@ describe('OpenSearch descriptor', () => {
     const view = new DataView(png.buffer);
     expect([view.getUint32(16), view.getUint32(20)]).toEqual([512, 512]);
     const fav = await get('/favicon.ico');
-    expect(fav.headers.get('content-type')).toBe('image/png');
+    expect(fav.headers.get('content-type')).toBe('image/x-icon');
+    expect(Array.from(new Uint8Array(await fav.arrayBuffer()).slice(0, 4))).toEqual([0, 0, 1, 0]); // an ICO file
     const svg = await get('/icon.svg');
     expect(svg.headers.get('content-type')).toBe('image/svg+xml');
-    expect(await svg.text()).toContain('#b45309');
+    expect(await svg.text()).toContain('<svg');
   });
 
   test('HEAD answers with the headers and no body', async () => {

@@ -10,8 +10,8 @@
 // No database, no keys: Wikipedia's free APIs, answers kept in the Cache API (search 1 hour, articles 6 hours, the home page's feed 1 hour).
 import { LANGS, resolveLang, cleanQuery, cleanTitle, searchArticles, getSummary, getArticle, getRelated, getFeed, randomTitle, attributionFor } from './wiki.js';
 import { homePage, resultsPage, articlePage, notFoundPage, messagePage, wikiPath } from './page.js';
-import { ICON_SVG, ICON_PNG_BASE64 } from './icon.js';
-import { ICON_16_PNG_BASE64 } from './icon-16.js';
+import { ICON_SVG, FAVICON_ICO_BASE64 } from './icon.js';
+import { ICON_512_PNG_BASE64 } from './icon-512.js';
 import { openSearchXml, OPENSEARCH_TYPE } from './opensearch.js';
 
 const origin = (env) => String(env.PUBLIC_ORIGIN || 'https://library.flisk.si').replace(/\/+$/, '');
@@ -43,6 +43,15 @@ export const json = (data, status = 200) =>
 
 const asset = (body, type) => new Response(body, { headers: { ...BASE_HEADERS, 'content-type': type, 'cache-control': 'public, max-age=86400' } });
 const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+// The 16x16 PNG inside the delivered favicon.ico: Chromium takes only 16x16 for a search engine's icon.
+function icoImage(ico, size) {
+  const v = new DataView(ico.buffer);
+  for (let i = 0; i < v.getUint16(4, true); i++) {
+    const e = 6 + i * 16;
+    if (ico[e] === size) return ico.slice(v.getUint32(e + 12, true), v.getUint32(e + 12, true) + v.getUint32(e + 8, true));
+  }
+  throw new Error(`no ${size}px image in the icon`);
+}
 const redirect = (to) => new Response(null, { status: 302, headers: { ...BASE_HEADERS, location: to, 'cache-control': 'no-store' } });
 
 const BAD_LANG = { error: 'unsupported lang', supported: Object.keys(LANGS) };
@@ -129,10 +138,11 @@ async function route(request, env, deps) {
       return redirect(title ? wikiPath(title, lang) : `/?lang=${lang}`);
     }
     case '/icon-512.png':
-    case '/favicon.ico': // the PNG: browsers read PNG data at this path
-      return asset(bytes(ICON_PNG_BASE64), 'image/png');
+      return asset(bytes(ICON_512_PNG_BASE64), 'image/png');
+    case '/favicon.ico':
+      return asset(bytes(FAVICON_ICO_BASE64), 'image/x-icon');
     case '/icon-16.png': // the search engine's icon in Dia, Chrome and Edge (they take only 16x16)
-      return asset(bytes(ICON_16_PNG_BASE64), 'image/png');
+      return asset(icoImage(bytes(FAVICON_ICO_BASE64), 16), 'image/png');
     case '/icon.svg':
       return asset(ICON_SVG, 'image/svg+xml');
     case '/opensearch.xml': // browsers read it to add library.flisk.si as a search engine
