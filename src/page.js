@@ -19,7 +19,7 @@ export const searchPath = (q, lang) => `/?q=${encodeURIComponent(q)}&lang=${lang
 const dirOf = (lang) => (RTL.has(lang) ? 'rtl' : 'ltr');
 const txt = (lang) => `lang="${esc(lang)}" dir="${dirOf(lang)}"`; // the language of text that comes from Wikipedia
 
-const FONTS = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">';
+const FONTS = '<link rel="stylesheet" href="/fonts/fonts-b68c9970.css">';
 const BAR = '<script src="https://flisk.si/assets/bar.js" data-product="Library" data-icon="search" data-accent="#b45309" data-text="Search an encyclopedia and read it, from the address bar." defer></script>';
 const ANALYTICS = '<script defer data-domain="library.flisk.si" src="https://flisk.sh/a.js"></script>';
 const FOOTER_JS = '<script src="https://flisk.si/assets/footer.js" defer></script>';
