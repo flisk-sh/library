@@ -19,24 +19,25 @@ export const searchPath = (q, lang) => `/?q=${encodeURIComponent(q)}&lang=${lang
 const dirOf = (lang) => (RTL.has(lang) ? 'rtl' : 'ltr');
 const txt = (lang) => `lang="${esc(lang)}" dir="${dirOf(lang)}"`; // the language of text that comes from Wikipedia
 
-const FONTS = '<link rel="stylesheet" href="/fonts/fonts-b68c9970.css">';
+const FONTS = '<link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">';
 const BAR = '<script src="https://flisk.si/assets/bar.js" data-product="Library" data-icon="search" data-accent="#b45309" data-text="Search an encyclopedia and read it, from the address bar." defer></script>';
 const ANALYTICS = '<script defer data-domain="library.flisk.si" src="https://flisk.sh/a.js"></script>';
 const FOOTER_JS = '<script src="https://flisk.si/assets/footer.js" defer></script>';
 
 const CSS = `
-:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#5f6368;--line:#e7e2d9;--soft:#faf6ef;--acc:#b45309;--onacc:#fff;--link:#9a3f06;--ring:#b45309;--pill-line:#e7e2d9;--pill-bg:rgba(0,0,0,.03)}
-@media (prefers-color-scheme:dark){:root{--bg:#16130f;--fg:#ece7df;--mut:#a79f93;--line:#352f27;--soft:#201c16;--acc:#f59e0b;--onacc:#1b1206;--link:#f3b562;--ring:#f59e0b;--pill-line:rgba(255,255,255,.2);--pill-bg:rgba(255,255,255,.05)}}
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#52565b;--line:#e7e2d9;--soft:#faf6ef;--acc:#b45309;--onacc:#fff;--link:#9a3f06;--ring:#b45309;--pill-line:#e7e2d9;--pill-bg:rgba(0,0,0,.03)}
+@media (prefers-color-scheme:dark){:root{--bg:#16130f;--fg:#ece7df;--mut:#b5ada1;--line:#352f27;--soft:#201c16;--acc:#f59e0b;--onacc:#1b1206;--link:#f3b562;--ring:#f59e0b;--pill-line:rgba(255,255,255,.2);--pill-bg:rgba(255,255,255,.05)}}
 *{box-sizing:border-box}html,body{margin:0}
-body{font:15px/1.5 Geist,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--fg);background:var(--bg)}
+body{font:400 15px/1.5 'Flisk Sans',ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--fg);background:var(--bg)}
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-weight:450;letter-spacing:-.016em}
 :focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:4px}
 .box{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:24px;padding:0 6px 0 16px;height:46px;background:var(--bg);box-shadow:0 1px 6px rgba(0,0,0,.08)}
 .box:focus-within{border-color:var(--acc)}
 .box input[type=search]{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;background:transparent;color:inherit}
 .box .go{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--acc);cursor:pointer;flex:none}
 .box .go:hover{background:var(--soft)}
-.logo{font-weight:700;font-size:22px;letter-spacing:-.02em;color:var(--fg);display:inline-flex;align-items:center;gap:6px}.logo span{color:var(--acc)}.logo svg{color:var(--acc)}.logo:hover{text-decoration:none}
+.logo{font-weight:450;font-size:22px;letter-spacing:-.016em;color:var(--fg);display:inline-flex;align-items:center;gap:6px}.logo span{color:var(--acc)}.logo svg{color:var(--acc)}.logo:hover{text-decoration:none}
 .home{display:flex;flex-direction:column;align-items:center;padding:44px 24px 20px;gap:22px}
 .home .logo{font-size:44px}.home form{width:min(620px,100%)}.home p.tag{margin:0;color:var(--mut);text-align:center;max-width:34rem}
 .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -69,7 +70,7 @@ header.top .logo{flex:none;white-space:nowrap}
 ol.list{list-style:none;margin:0;padding:0}
 .r{display:grid;grid-template-columns:72px 1fr;gap:14px;margin:0 0 22px}.r.nopic{grid-template-columns:1fr}
 .r img{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--line);display:block}
-.r h3{margin:0 0 2px;font-size:18px;font-weight:600;line-height:1.3}.r .d{margin:0;color:var(--mut);font-size:13px}.r p.x{margin:2px 0 0;font-size:14px}
+.r h3{margin:0 0 2px;font-size:18px;font-weight:450;line-height:1.3}.r .d{margin:0;color:var(--mut);font-size:13px}.r p.x{margin:2px 0 0;font-size:14px}
 .empty{color:var(--mut)}.empty b{color:var(--fg)}
 .foot{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
 .doc{max-width:1040px;margin:0 auto;padding:24px 24px 70px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;align-items:start}
@@ -82,9 +83,9 @@ article h1{font-size:34px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
 article .desc{margin:0 0 6px;color:var(--mut);font-size:17px}
 article .from{margin:0 0 20px;font-size:13px;color:var(--mut)}
 figure.lead{margin:0 0 24px}figure.lead img{display:block;max-width:100%;height:auto;border-radius:12px;background:var(--line)}figure.lead figcaption{margin-top:6px;font-size:12px;color:var(--mut)}
-.body{font:19px/1.72 Charter,'Iowan Old Style','Source Serif 4',Georgia,'Noto Serif',serif;overflow-wrap:break-word}
+.body{font:400 19px/1.72 'Flisk Sans',ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;overflow-wrap:break-word}
 .body p{margin:0 0 1.05em}
-.body h2,.body h3,.body h4{font-family:Geist,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.25;scroll-margin-top:16px}
+.body h2,.body h3,.body h4{font-family:'Flisk Sans',ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.25;scroll-margin-top:16px}
 .body h2{font-size:26px;margin:1.9em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--line)}.body h3{font-size:21px;margin:1.6em 0 .5em}.body h4{font-size:18px;margin:1.4em 0 .4em;color:var(--mut)}
 .more,.attr{font-size:14px;line-height:1.55}
 .related{margin:0;padding:0;list-style:none;display:grid;gap:10px}
@@ -101,7 +102,7 @@ h2.rel{margin:44px 0 10px;font-size:20px}
 .tfa.nopic{grid-template-columns:minmax(0,1fr)}
 .tfa h2{margin:0 0 4px;font-size:32px;line-height:1.15;letter-spacing:-.01em}.tfa h2 a{color:var(--fg)}
 .tfa .d{margin:0 0 12px;color:var(--mut);font-size:16px}
-.tfa .x{margin:0 0 18px;font:17px/1.65 Charter,'Iowan Old Style','Source Serif 4',Georgia,'Noto Serif',serif}
+.tfa .x{margin:0 0 18px;font:400 17px/1.65 'Flisk Sans',ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
 .tfa .pic{width:100%;height:auto;max-height:300px;border-radius:12px;object-fit:cover;background:var(--line);display:block}
 .src{margin:0;font-size:12.5px;color:var(--mut);line-height:1.5}
 .tfa .src{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
