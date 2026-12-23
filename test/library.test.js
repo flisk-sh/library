@@ -604,7 +604,13 @@ describe('caching, request budget and protocol', () => {
       expect(c).toContain("base-uri 'none'");
       expect(c).toContain("form-action 'self'");
       expect(c).toContain('https://upload.wikimedia.org');
+      expect(c).toContain("style-src 'self' 'unsafe-inline' https://flisk.si");
+      expect(c).toContain('font-src https://raw.githubusercontent.com');
       expect(c).not.toContain('*');
+      const html = await r.clone().text();
+      expect(html).toContain('https://flisk.si/assets/fonts/flisk-sans.css?v=1');
+      expect(html).toContain("'Flisk Sans'");
+      expect(html).not.toContain('Geist');
       expect(r.headers.get('x-content-type-options')).toBe('nosniff');
     }
   });
