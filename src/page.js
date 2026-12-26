@@ -219,7 +219,7 @@ const clipAlt = (s) => (s.length > 140 ? `${s.slice(0, 139).trimEnd()}…` : s);
 
 const discoverBlock = (lang) =>
   `<section class="disc" aria-labelledby="h-disc"><h2 id="h-disc" lang="en" dir="ltr">Discover</h2><a class="btn" lang="en" dir="ltr" href="${esc(randomPath(lang))}" rel="nofollow">Random article</a><div class="chips" ${txt(lang)}>${topicsFor(lang)
-    .map((t) => `<a class="chip" href="${esc(searchPath(t, lang))}">${ICON.search(14)}${esc(t)}</a>`)
+    .map((t) => `${gelGo(esc(searchPath(t, lang)), `class="chip"`)}${ICON.search(14)}${esc(t)}</span></button></form>`)
     .join('')}</div></section>`;
 
 const homeAttribution = (lang, hasFeed) =>
@@ -297,9 +297,17 @@ export function articlePage({ article, related = [], lang, origin }) {
 export const notFoundPage = ({ title, lang }) =>
   shell(
     'Article not found: library',
-    `${topBar({ q: title, lang, hrefFor: (c) => `/?lang=${c}` })}<main class="nf"><h1>No article called “${esc(title)}”</h1><p>There is no ${esc(LANGS[lang])} article with exactly that title. Search for it instead:</p><p><a class="btn" href="${esc(searchPath(title, lang))}">Search for “${esc(title)}”</a></p></main>`,
+    `${topBar({ q: title, lang, hrefFor: (c) => `/?lang=${c}` })}<main class="nf"><h1>No article called “${esc(title)}”</h1><p>There is no ${esc(LANGS[lang])} article with exactly that title. Search for it instead:</p><div style="margin:16px 0">${gelGo(esc(searchPath(title, lang)), `class="btn"`)}Search for “${esc(title)}”</span></button></form></div></main>`,
     { lang, noindex: true },
   );
 
 export const messagePage = ({ title, message, lang = 'en' }) =>
   shell(`${title}: library`, `${topBar({ lang, hrefFor: (c) => `/?lang=${c}` })}<main class="nf"><h1>${esc(title)}</h1><p>${esc(message)}</p><p><a href="/">Back to the search box</a></p></main>`, { lang, noindex: true });
+
+// gel:crawl-loop a search as a form button, not a link a crawler can follow (flisk-sh/gel ADR 0041). A click leads to the same address.
+function gelGo(href = '', attrs = '') {
+  const e = (s = '') => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const [path, query = ''] = href.replace(/&amp;/g, '&').split('#')[0].split('?');
+  const fields = Array.from(new URLSearchParams(query)).map(([k, v]) => `<input type="hidden" name="${e(k)}" value="${e(v)}">`).join('');
+  return `<form action="${e(path || '/')}" method="get" style="display:contents">${fields}<button type="submit" style="all:unset;cursor:pointer;outline:revert"><span${attrs ? ` ${attrs}` : ''}>`;
+}
