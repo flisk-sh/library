@@ -226,7 +226,7 @@ const homeAttribution = (lang, hasFeed) =>
   `<footer class="attr" aria-label="Attribution" lang="en" dir="ltr"><p><b>Text from Wikipedia, available under <a href="${esc(LICENSE_URL)}" rel="license noopener">CC BY-SA 4.0</a>.</b></p><p class="links"><a href="${esc(wikiHome(lang))}" rel="noopener">Wikipedia (${esc(LANGS[lang])})</a><a href="${esc(LICENSE_URL)}" rel="license noopener">License</a></p><p><small>${hasFeed ? 'The featured article, most read, on this day and the picture of the day come from Wikipedia\'s featured content. ' : ''}Every article here links to its original and its history page (the authors). Texts are reformatted only, not edited. library.flisk.si is not Wikipedia and is not affiliated with it or the Wikimedia Foundation.</small></p></footer>`;
 
 // `feed` is what getFeed returned (or null when Wikipedia did not answer): every block in it is optional.
-export const homePage = ({ lang, feed = null }) => {
+export const homePage = ({ lang, feed = null, origin = '' }) => {
   const f = feed || {};
   const blocks = [];
   if (f.tfa) blocks.push(featuredCard(f.tfa, lang));
@@ -239,7 +239,8 @@ export const homePage = ({ lang, feed = null }) => {
     `<header class="top">${logo(lang)}${langMenu(lang, (c) => `/?lang=${c}`)}</header><div class="home"><p class="tag">Search an encyclopedia and read the articles in a clean page. Articles come from Wikipedia.</p>${searchBox('', lang, true)}<div class="chips"><a class="chip" href="${esc(randomPath(lang))}" rel="nofollow">${ICON.book(14)}Random article</a><a class="chip" href="${esc(searchPath('Ljubljana', lang))}">${ICON.search(14)}Ljubljana</a><a class="chip" href="${esc(searchPath('Marie Curie', lang))}">${ICON.search(14)}Marie Curie</a><a class="chip" href="${esc(searchPath('Black hole', lang))}">${ICON.search(14)}Black hole</a></div></div><main class="feed">${
       blocks.length && dateline ? `<p class="dateline" lang="en" dir="ltr">${esc(dateline)}</p>` : ''
     }${blocks.join('')}${discoverBlock(lang)}${homeAttribution(lang, blocks.length > 0)}</main>`,
-    { lang },
+    // The page at "/" follows the visitor's language; each language has one address for search engines.
+    { lang, canonical: origin && `${origin}/${lang === 'en' ? '' : `?lang=${lang}`}` },
   );
 };
 

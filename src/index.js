@@ -73,7 +73,7 @@ async function route(request, env, deps) {
       if (!q) {
         // One request to Wikipedia's featured-content feed (cached for an hour). If it fails the home is just the search box.
         const feed = await getFeed(lang, deps);
-        return html(homePage({ lang, feed }), { cacheSeconds: feed && url.searchParams.has('lang') ? 300 : 0 });
+        return html(homePage({ lang, feed, origin: o }), { cacheSeconds: feed && url.searchParams.has('lang') ? 300 : 0 });
       }
       const found = await searchArticles(q, lang, deps);
       if (!found) return html(messagePage({ title: 'No answer', message: UPSTREAM, lang }), { status: 502 });
