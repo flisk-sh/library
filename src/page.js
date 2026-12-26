@@ -1,6 +1,7 @@
 // The pages of library.flisk.si: home, results, the reading view of one article, and the error pages.
 // Server-rendered HTML, no framework, no build step. Everything that comes from Wikipedia goes through esc().
 import { SEARCH_LINK } from './opensearch.js';
+import { topicOf } from './topics.js';
 import { LANGS, RTL, LICENSE_URL, attributionFor, filePage } from './wiki.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -130,8 +131,9 @@ ul.day li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding
 .nf{max-width:620px;margin:0 auto;padding:48px 24px}.nf h1{font-size:28px;margin:0 0 10px}.nf p{color:var(--mut)}.nf form{margin:22px 0 14px}
 `;
 
-const shell = (title, body, { description, canonical, noindex = false, search = true, lang = 'en' } = {}) =>
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${esc(title)}</title><meta name="description" content="${esc(description || 'library.flisk.si: search an encyclopedia and read the articles. Free, no sign-in, no tracking ads. Text from Wikipedia.')}">${noindex ? '<meta name="robots" content="noindex">' : ''}${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}<link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="icon" type="image/png" sizes="16x16" href="/icon-16.png">${search ? SEARCH_LINK : ''}${FONTS}${ANALYTICS}<style>${CSS}</style></head><body data-lang="${esc(lang)}">${BAR}${FOOTER_JS}${body}${LANG_JS}</body></html>`;
+// `topic`: one word of the list in topics.js. The tracker sends it when the page closes, and never with Do Not Track.
+const shell = (title, body, { description, canonical, noindex = false, search = true, lang = 'en', topic = '' } = {}) =>
+  `<!doctype html><html lang="en"${topic ? ` data-flisk-topic="${topic}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${esc(title)}</title><meta name="description" content="${esc(description || 'library.flisk.si: search an encyclopedia and read the articles. Free, no sign-in, no tracking ads. Text from Wikipedia.')}">${noindex ? '<meta name="robots" content="noindex">' : ''}${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}<link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="icon" type="image/png" sizes="16x16" href="/icon-16.png">${search ? SEARCH_LINK : ''}${FONTS}${ANALYTICS}<style>${CSS}</style></head><body data-lang="${esc(lang)}">${BAR}${FOOTER_JS}${body}${LANG_JS}</body></html>`;
 
 const searchBox = (q, lang, autofocus = false) =>
   `<form class="box" action="/" method="get" role="search"><input type="hidden" name="lang" value="${esc(lang)}"><input type="search" name="q" value="${esc(q)}" aria-label="Search the library" placeholder="Search articles" autocomplete="off" maxlength="200"${autofocus ? ' autofocus' : ''}><button class="go" type="submit" aria-label="Search">${ICON.search(20)}</button></form>`;
@@ -289,7 +291,7 @@ export function articlePage({ article, related = [], lang, origin }) {
     }<div class="body">${body}</div>${truncated ? `<p class="more" lang="en" dir="ltr">This reading view stops here because the article is very long. <a href="${esc(url)}" rel="noopener">Read the rest on Wikipedia.</a></p>` : ''}${
       related.length ? `<h2 class="rel" lang="en" dir="ltr">Related</h2><ul class="related">${related.map((r) => `<li><a href="${esc(wikiPath(r.title, lang))}" ${txt(lang)}>${esc(r.title)}${r.description ? `<small>${esc(r.description)}</small>` : ''}</a></li>`).join('')}</ul>` : ''
     }<div lang="en" dir="ltr">${attributionBlock(lang, title)}</div></article></div>`,
-    { lang, canonical: `${origin}${wikiPath(title, lang)}`, description: description ? `${title}: ${description}` : undefined },
+    { lang, canonical: `${origin}${wikiPath(title, lang)}`, description: description ? `${title}: ${description}` : undefined, topic: topicOf(article) },
   );
 }
 

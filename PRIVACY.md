@@ -8,6 +8,12 @@ This page says what this app stores and who it talks to. GEL wrote it from what 
 
 GEL found no database tables, bindings or browser storage keys in the code it can read (SQL files, `CREATE TABLE` statements, `wrangler` bindings, `localStorage`, `sessionStorage` and IndexedDB calls). This does not mean nothing is stored: what the app keeps is unread.
 
+### Topics
+
+The page turns the article you open into one word from a fixed list, such as "animals" or "music", or into nothing. It reads the short description that Wikipedia gives the article. When you leave the page, that word goes to analytics.flisk.si with the message about scrolling that is sent anyway. The title does not go with it. Analytics counts how many different people met a word on one day. From 5 people on, that number is public on [trends.flisk.si](https://trends.flisk.si). It is stored without your town, country, browser or the time ([its privacy page](https://github.com/flisk-sh/analytics/blob/main/PRIVACY.md)).
+
+Nothing is sent when your browser sends Do Not Track or Global Privacy Control. An article about a person gives nothing, and neither does one about health, religion, politics, sex, violence or drugs. The list is in [src/topics.js](src/topics.js).
+
 ## Cookies
 
 GEL found no cookie names in the code it can read. This does not mean no cookie is set: a name built at run time is unread.
