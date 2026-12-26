@@ -11,3 +11,16 @@ library.flisk.si: a Cloudflare Worker (`src/index.js`). No database, no secrets,
 - The icons are delivered from flisk-sh/flisk-emoji (docs/adr/0003 there): `src/icon.js` and `src/icon-512.js` are copies, do not edit them; the 16x16 search-engine icon is read from the ico inside `src/icon.js`.
 - The home (`/` without `q`) is built from ONE request per view: Wikipedia's featured-content feed `https://{lang}.wikipedia.org/api/rest_v1/feed/featured/{YYYY}/{MM}/{DD}` (`getFeed`, UTC date). `parseFeed` keeps only what the page shows (featured article, top 10 most read without special pages, 5 events, the picture if it is a small image with a file page) and the Cache API keeps that parsed result for 1 hour per language and day (an empty or 404 feed 10 minutes; a failure is never cached). Every block is optional and a failed fetch must still render the home with the search box (200, never an error page). The picture's author text and e-mail in the feed are deliberately not used: credit is the link to its file page.
 - `/random?lang=` asks `https://{lang}.wikipedia.org/api/rest_v1/page/random/summary` with `redirect: 'manual'`, reads the `Location` and accepts only a REST summary URL on that language's own host (`titleFromSummaryLocation`), validates the title, and 302s to `/wiki/<Title>?lang=`; on any problem it 302s to `/?lang=`. Never cached (it must be random) and disallowed in `robots.txt`.
+
+<!-- gel:principles:start -->
+## Flisk principles
+
+These hold for every Flisk repository. This repository's own documents win where they differ.
+
+- Before you change what a person sees, or decide what to build: [product principles](https://github.com/flisk-sh/.github/blob/main/docs/PRODUCT.md) and [design principles](https://github.com/flisk-sh/.github/blob/main/docs/DESIGN.md).
+- Before you add or judge a security measure: the [threat model](https://github.com/flisk-sh/.github/blob/main/docs/SECURITY.md). It says what we accept, too.
+- Before you open a pull request: run `/code-review` on the change and check the result in the running product ([why](https://github.com/flisk-sh/.github/blob/main/docs/adr/0009-claude-reviews-and-the-merge-job-approves.md)).
+- A pull request that waits for the owner stays a draft and says for what, on a line of its own in its description: `Waits for: the owner, to say if it goes live`. Without that line it counts as forgotten after three hours ([why](https://github.com/flisk-sh/gel/blob/main/docs/adr/0057-a-draft-that-waits-for-the-owner-is-told-from-a-forgotten-one.md)).
+
+GEL writes this block. Change it [in flisk-sh/gel](https://github.com/flisk-sh/gel/blob/main/lib/batch/principles.mjs).
+<!-- gel:principles:end -->
