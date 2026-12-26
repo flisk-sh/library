@@ -4,6 +4,8 @@ import { parseFeed, feedDate, feedKey, getFeed, randomTitle, titleFromSummaryLoc
 import { homePage, topicsFor } from '../src/page.js';
 import { fakeWikipedia, fakeCache, FEED } from './fakes.js';
 
+// A search for words from the page is a form button, not a link (flisk-sh/gel ADR 0041). This is the form for one search.
+const searchForm = (q, lang) => `<form action="/" method="get" style="display:contents"><input type="hidden" name="q" value="${q}"><input type="hidden" name="lang" value="${lang}">`;
 const env = { PUBLIC_ORIGIN: 'https://library.flisk.si' };
 const NOW = new Date('2026-11-29T20:30:00Z');
 // A home view with a fake Wikipedia, a fake cache and a fixed clock.
@@ -266,7 +268,7 @@ describe('the home page', () => {
     expect(wiki.calls[0].url).toStartWith('https://uk.wikipedia.org/api/rest_v1/feed/featured/');
     expect(h).toContain('lang="uk" dir="ltr"');
     expect(h).toContain('/wiki/Bronson_Reed?lang=uk');
-    expect(h).toContain('/?q=%D0%9D%D0%B0%D1%83%D0%BA%D0%B0&amp;lang=uk');
+    expect(h).toContain(searchForm('Наука', 'uk'));
   });
 
   test('the language comes from Accept-Language when ?lang= is missing, and an evil lang is a 400 with no request', async () => {
@@ -326,11 +328,12 @@ describe('the home page', () => {
   test('Discover: topics are search links, in the language where we know the words, English otherwise', async () => {
     const { get } = make({ feed: null });
     const en = await (await get('/?lang=en')).text();
-    for (const t of ['Science', 'History', 'Geography', 'Art', 'Music', 'Space', 'Animals', 'Technology']) expect(en).toContain(`href="/?q=${t}&amp;lang=en"`);
+    for (const t of ['Science', 'History', 'Geography', 'Art', 'Music', 'Space', 'Animals', 'Technology']) expect(en).toContain(searchForm(t, 'en'));
+    for (const t of ['Science', 'Technology']) expect(en).not.toContain(`href="/?q=${t}&amp;`);
     const sl = await (await get('/?lang=sl')).text();
-    expect(sl).toContain('q=Zgodovina&amp;lang=sl');
+    expect(sl).toContain(searchForm('Zgodovina', 'sl'));
     const ja = await (await get('/?lang=ja')).text();
-    expect(ja).toContain('q=Science&amp;lang=ja');
+    expect(ja).toContain(searchForm('Science', 'ja'));
     expect(topicsFor('en')).toHaveLength(8);
     for (const l of ['uk', 'ru', 'de', 'fr', 'es', 'it', 'pt', 'pl', 'sl']) expect(topicsFor(l)).toHaveLength(8);
   });

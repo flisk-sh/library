@@ -297,7 +297,7 @@ export function articlePage({ article, related = [], lang, origin }) {
 export const notFoundPage = ({ title, lang }) =>
   shell(
     'Article not found: library',
-    `${topBar({ q: title, lang, hrefFor: (c) => `/?lang=${c}` })}<main class="nf"><h1>No article called “${esc(title)}”</h1><p>There is no ${esc(LANGS[lang])} article with exactly that title. Search for it instead:</p><p>${gelGo(esc(searchPath(title, lang)), `class="btn"`)}Search for “${esc(title)}”</span></button></form></p></main>`,
+    `${topBar({ q: title, lang, hrefFor: (c) => `/?lang=${c}` })}<main class="nf"><h1>No article called “${esc(title)}”</h1><p>There is no ${esc(LANGS[lang])} article with exactly that title. Search for it instead:</p><div style="margin:16px 0">${gelGo(esc(searchPath(title, lang)), `class="btn"`)}Search for “${esc(title)}”</span></button></form></div></main>`,
     { lang, noindex: true },
   );
 

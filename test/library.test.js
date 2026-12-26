@@ -4,6 +4,8 @@ import { LANGS, isLang, resolveLang, fromAcceptLanguage, cleanTitle, cleanQuery,
 import { esc } from '../src/page.js';
 import { fakeWikipedia, fakeCaseSensitiveWikipedia, fakeCache, SEARCH, SUMMARY, ARTICLE, LJ_EXTRACT } from './fakes.js';
 
+// A search for words from the page is a form button, not a link (flisk-sh/gel ADR 0041). This is the form for one search.
+const searchForm = (q, lang) => `<form action="/" method="get" style="display:contents"><input type="hidden" name="q" value="${q}"><input type="hidden" name="lang" value="${lang}">`;
 const env = { PUBLIC_ORIGIN: 'https://library.flisk.si' };
 const make = (opts) => {
   const wiki = fakeWikipedia(opts);
@@ -321,7 +323,8 @@ describe('pages', () => {
     expect(r.status).toBe(404);
     const h = await r.text();
     expect(h).toContain('No article called “Nosuch”');
-    expect(h).toContain('href="/?q=Nosuch&amp;lang=en"');
+    expect(h).toContain(searchForm('Nosuch', 'en'));
+    expect(h).not.toContain('href="/?q=');
     expect(h).toContain('name="q" value="Nosuch"');
     expect(h).toContain('noindex');
     for (const t of ['Talk:Ljubljana', 'Emptyextract']) expect((await get(`/wiki/${t}`)).status).toBe(404); // other namespace, no text
