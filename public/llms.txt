@@ -1,0 +1,14 @@
+# Flisk Library
+
+> Search Wikipedia and read its articles as clean text, in 37 languages. Free, without an account or a key.
+
+## API
+
+- [Description of the API](https://library.flisk.si/openapi.json): OpenAPI 3.1, every call with its answers
+- [Search](https://library.flisk.si/api/search?q=ljubljana): `GET /api/search?q=<words>&lang=<code>`
+- [One article as text](https://library.flisk.si/api/article?title=Ljubljana): `GET /api/article?title=<title>&lang=<code>`
+
+## More
+
+- [Source code](https://github.com/flisk-sh/library)
+- [All Flisk APIs](https://platform.flisk.si/apis)
