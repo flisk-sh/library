@@ -1,6 +1,6 @@
 # Privacy
 
-<!-- gel:privacy facts=416fafa0 -->
+<!-- gel:privacy facts=64acab43 -->
 
 This page says what this app stores and who it talks to. GEL wrote it from what the code does, so it only lists what the code shows. Where GEL could not read a fact, the page says so.
 
@@ -15,6 +15,8 @@ The page turns the article you open into one word from a fixed list, such as "an
 Nothing is sent when your browser sends Do Not Track or Global Privacy Control. An article about a person gives nothing, and neither does one about health, religion, politics, sex, violence or drugs. The list is in [src/topics.js](src/topics.js).
 
 ## Cookies
+
+The app sets this cookie:
 
 - `flisk_lang`: the language you chose in the menu, a two-letter code and nothing else. It is set only when you choose, is kept for a year, and all flisk.si sites read it.
 
@@ -40,4 +42,6 @@ GEL found nothing here in the code it can read.
 
 Questions or a request to remove your data: open an issue at https://github.com/flisk-sh/library/issues.
 
-Last generated: 2026-12-23
+Last generated: 2026-12-27
+
+<!-- gel:wrote 0431cd8e 399c5dee 54135730 0f84031c 3ec476a8 63b0c380 3baf2d24 6678c2c7 752380ae bab86649 b3b64530 d8c3c23a 780c9a20 84cb2cdf f3f89b96 834b1946 79737c4f 1d95a6cc a4262e70 -->
