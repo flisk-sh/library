@@ -140,7 +140,7 @@ const searchBox = (q, lang, autofocus = false) =>
 
 // The language pill: a globe and the current language (short code, or the native name for CJK). Its panel lists the
 // languages this site serves, in their own names. <details> keeps it working without script; the small script at the
-// end of the body adds Escape and click-outside. Nothing here reads the browser language: the page is the URL's ?lang=.
+// end of the body adds Escape and click-outside. Nothing here reads the browser language: the server chose it.
 const SHORT = (c) => (c === 'zh' || c === 'ja' || c === 'ko' ? LANGS[c] : c.toUpperCase());
 const CHECK = '<svg class="ck" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const langMenu = (current, hrefFor) =>
@@ -148,7 +148,8 @@ const langMenu = (current, hrefFor) =>
     .map(([c, name]) => `<li><a href="${esc(hrefFor(c))}" lang="${esc(c)}" hreflang="${esc(c)}"${c === current ? ' aria-current="true"' : ''}><span>${esc(name)}</span>${c === current ? CHECK : ''}</a></li>`)
     .join('')}</ul></details>`;
 // Escape closes an open picker (focus goes back to its summary); a click anywhere else closes it too.
-const LANG_JS = `<script>(function(){var ds=document.querySelectorAll('details.lang');document.addEventListener('click',function(e){for(var i=0;i<ds.length;i++){if(ds[i].open&&!ds[i].contains(e.target))ds[i].open=false;}});document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;for(var i=0;i<ds.length;i++){if(ds[i].open){var s=ds[i].querySelector('summary');var inside=ds[i].contains(document.activeElement);ds[i].open=false;if(inside&&s)s.focus();}}});})();</script>`;
+// A click on a language keeps it for every flisk.si site (flisk-sh/.github ADR 0017): the older cookie of this host goes first.
+const LANG_JS = `<script>(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('details.lang a[hreflang]');if(!a)return;var s=/(^|\\.)flisk\\.si$/.test(location.hostname);if(s)document.cookie='flisk_lang=; Path=/; Max-Age=0';document.cookie='flisk_lang='+a.getAttribute('hreflang')+'; Path=/; Max-Age=31536000; SameSite=Lax'+(s?'; Domain=.flisk.si':'')+(location.protocol==='https:'?'; Secure':'');});var ds=document.querySelectorAll('details.lang');document.addEventListener('click',function(e){for(var i=0;i<ds.length;i++){if(ds[i].open&&!ds[i].contains(e.target))ds[i].open=false;}});document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;for(var i=0;i<ds.length;i++){if(ds[i].open){var s=ds[i].querySelector('summary');var inside=ds[i].contains(document.activeElement);ds[i].open=false;if(inside&&s)s.focus();}}});})();</script>`;
 
 const logo = (lang) => `<a class="logo" href="/?lang=${esc(lang)}">${ICON.book(30)}<b>library<span>.</span>flisk</b></a>`;
 const topBar = ({ q = '', lang, hrefFor }) => `<header class="top">${logo(lang)}${searchBox(q, lang)}${langMenu(lang, hrefFor)}</header>`;

@@ -69,6 +69,36 @@ describe('language pill', () => {
   });
 });
 
+describe('one choice for every flisk.si site', () => {
+  const cookie = { headers: { 'accept-language': 'de', cookie: 'flisk_lang=uk' } };
+  test('a page follows the chosen language in place, and no shared cache keeps it', async () => {
+    const r = await get('/', cookie);
+    expect(r.status).toBe(200);
+    expect(r.headers.get('vary')).toBe('accept-language, cookie');
+    expect(r.headers.get('cache-control')).toBe('no-store');
+    expect(await r.text()).toContain('data-lang="uk"');
+  });
+  test('an article address does not follow it: the title belongs to one Wikipedia', async () => {
+    expect(await (await get('/wiki/Ljubljana', cookie)).text()).toContain('data-lang="de"');
+  });
+  test('the API answers everyone the same', async () => {
+    expect((await (await get('/api/search?q=Ljubljana', cookie)).json()).lang).toBe('de');
+  });
+  test('only a click on a language writes the choice, for all of flisk.si', async () => {
+    const r = await get('/?lang=uk');
+    expect(r.headers.get('set-cookie')).toBeNull();
+    const js = /<script>(\(function\(\)\{document\.addEventListener\('click'[\s\S]*?)<\/script>/.exec(await r.text())[1];
+    const written = [], clicks = [];
+    const document = { querySelectorAll: () => [], addEventListener: (type, f) => type === 'click' && clicks.push(f), set cookie(v) { written.push(v); } };
+    new Function('document', 'location', js)(document, { hostname: 'library.flisk.si', protocol: 'https:' });
+    const click = (row) => clicks.forEach((f) => f({ target: { closest: () => row } }));
+    click(null);
+    expect(written).toEqual([]);
+    click({ getAttribute: () => 'uk' });
+    expect(written).toEqual(['flisk_lang=; Path=/; Max-Age=0', 'flisk_lang=uk; Path=/; Max-Age=31536000; SameSite=Lax; Domain=.flisk.si; Secure']);
+  });
+});
+
 describe('language pill links', () => {
   test('a translated article links each row to the same article in that language', async () => {
     const pill = pillOf(await (await get('/wiki/Ljubljana?lang=en')).text());
