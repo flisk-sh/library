@@ -1,5 +1,5 @@
 // library.flisk.si: search an encyclopedia and read the articles. Content comes from Wikipedia's public APIs.
-//   GET /                 home (featured article, most read, on this day, picture of the day), or results with ?q=   (&lang=xx, default: the browser's first supported language)
+//   GET /                 home (featured article, most read, on this day, picture of the day), or results with ?q=   (&lang=xx, default: the language chosen on any flisk.si site, then the browser's first supported one)
 //   GET /random           302 to a random article in our reader (?lang=xx)
 //   GET /wiki/<Title>     the reading view of one article: sections, contents, related, attribution
 //   GET /api/search       { q, lang, results }        ?q=&lang=
@@ -34,7 +34,7 @@ const BASE_HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': '
 export const html = (body, { status = 200, cacheSeconds = 0 } = {}) =>
   new Response(body, {
     status,
-    headers: { ...BASE_HEADERS, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': csp(), 'cache-control': cacheSeconds ? `public, max-age=${cacheSeconds}` : 'no-store', vary: 'accept-language' },
+    headers: { ...BASE_HEADERS, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': csp(), 'cache-control': cacheSeconds ? `public, max-age=${cacheSeconds}` : 'no-store', vary: 'accept-language, cookie' },
   });
 
 // Public data and no cookies, so any page may read it.
@@ -65,7 +65,8 @@ async function route(request, env, deps) {
 
   const api = path.startsWith('/api/');
   if (path === '/' || path.startsWith('/wiki/') || api) {
-    const lang = resolveLang(url.searchParams.get('lang'), request.headers.get('accept-language'));
+    // A title belongs to one Wikipedia, so a choice made on another site does not send /wiki/Black_hole to another one.
+    const lang = resolveLang(url.searchParams.get('lang'), request.headers.get('accept-language'), path === '/' ? request.headers.get('cookie') : null);
     if (!lang) return api ? json(BAD_LANG, 400) : html(messagePage({ title: 'Unsupported language', message: `Choose one of: ${Object.values(LANGS).join(', ')}.` }), { status: 400 });
 
     if (path === '/') {
@@ -132,7 +133,7 @@ async function route(request, env, deps) {
       return redirect('/');
     case '/random': {
       // A random article: ask Wikipedia for one title, check it, and send the visitor to our reader. If it will not say, back to the home.
-      const lang = resolveLang(url.searchParams.get('lang'), request.headers.get('accept-language'));
+      const lang = resolveLang(url.searchParams.get('lang'), request.headers.get('accept-language'), request.headers.get('cookie'));
       if (!lang) return html(messagePage({ title: 'Unsupported language', message: `Choose one of: ${Object.values(LANGS).join(', ')}.` }), { status: 400 });
       const title = await randomTitle(lang, deps);
       return redirect(title ? wikiPath(title, lang) : `/?lang=${lang}`);

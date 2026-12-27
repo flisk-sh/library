@@ -619,3 +619,15 @@ describe('caching, request budget and protocol', () => {
   });
   test('esc covers the five characters that matter', () => expect(esc(`<a href="x" y='z'>&`)).toBe('&lt;a href=&quot;x&quot; y=&#39;z&#39;&gt;&amp;'));
 });
+
+describe('the language chosen on another flisk.si site', () => {
+  test('comes after ?lang= and before the browser, and one we do not have is left out', () => {
+    expect(resolveLang('de', 'fr', 'flisk_lang=uk')).toBe('de');
+    expect(resolveLang(null, 'fr', 'a=1; flisk_lang=uk; b=2')).toBe('uk');
+    expect(resolveLang(null, 'fr', 'flisk_lang=xx')).toBe('fr');
+    expect(resolveLang(null, 'fr', 'not_flisk_lang=uk')).toBe('fr');
+  });
+  test('of two cookies the last counts: the first is an older one of a single site', () => {
+    expect(resolveLang(null, 'fr', 'flisk_lang=de; flisk_lang=uk')).toBe('uk');
+  });
+});

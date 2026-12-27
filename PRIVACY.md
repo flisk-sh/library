@@ -16,7 +16,7 @@ Nothing is sent when your browser sends Do Not Track or Global Privacy Control. 
 
 ## Cookies
 
-GEL found no cookie names in the code it can read. This does not mean no cookie is set: a name built at run time is unread.
+- `flisk_lang`: the language you chose in the menu, a two-letter code and nothing else. It is set only when you choose, is kept for a year, and all flisk.si sites read it.
 
 ## Other services
 

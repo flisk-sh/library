@@ -34,13 +34,21 @@ export function fromAcceptLanguage(header) {
 }
 
 // The ?lang= value if there is one (it must be on the allow-list, otherwise null: the caller answers 400), else the
-// browser's first supported language, else English.
-export function resolveLang(param, acceptLanguage) {
+// language chosen in a menu on any flisk.si site, else the browser's first supported language, else English.
+// `cookie` is for the home page, its results and /random: a title belongs to one language, and the API is public.
+export function resolveLang(param, acceptLanguage, cookie) {
   if (param != null && param !== '') {
     const l = String(param).slice(0, 12).toLowerCase();
     return isLang(l) ? l : null;
   }
-  return fromAcceptLanguage(acceptLanguage) || DEFAULT_LANG;
+  return chosenLang(cookie) || fromAcceptLanguage(acceptLanguage) || DEFAULT_LANG;
+}
+
+// The choice that every flisk.si site shares (flisk-sh/.github ADR 0017), if Wikipedia is read here in that language.
+// A browser can still send an older cookie of one site before the shared one, so the last one counts.
+export function chosenLang(cookie) {
+  const code = [...String(cookie || '').matchAll(/(?:^|;\s*)flisk_lang=([a-z]{2})(?=;|$)/g)].pop()?.[1];
+  return isLang(code) ? code : null;
 }
 
 // What the person typed: one line, no control characters, at most 200 characters.
