@@ -9,10 +9,13 @@
 //   GET /opensearch.xml   the OpenSearch descriptor: a browser can add the site as a search engine
 // No database, no keys: Wikipedia's free APIs, answers kept in the Cache API (search 1 hour, articles 6 hours, the home page's feed 1 hour).
 import { LANGS, resolveLang, cleanQuery, cleanTitle, searchArticles, getSummary, getArticle, getRelated, getFeed, randomTitle, attributionFor } from './wiki.js';
+import { DailyCalls, withinLimit } from './daily.js';
 import { homePage, resultsPage, articlePage, notFoundPage, messagePage, wikiPath } from './page.js';
 import { ICON_SVG, FAVICON_ICO_BASE64 } from './icon.js';
 import { ICON_512_PNG_BASE64 } from './icon-512.js';
 import { openSearchXml, OPENSEARCH_TYPE } from './opensearch.js';
+
+export { DailyCalls };
 
 const origin = (env) => String(env.PUBLIC_ORIGIN || 'https://library.flisk.si').replace(/\/+$/, '');
 
@@ -156,7 +159,8 @@ async function route(request, env, deps) {
 }
 
 export async function handle(request, env = {}, deps = {}) {
-  const res = await route(request, env, deps);
+  const api = new URL(request.url).pathname.startsWith('/api/');
+  const res = await withinLimit(request, api && env.DAILY, (counted) => route(request, env, { ...deps, fetch: counted(deps.fetch ?? globalThis.fetch) }));
   // HEAD gets the headers of the GET and no body.
   return request.method === 'HEAD' ? new Response(null, { status: res.status, headers: res.headers }) : res;
 }
