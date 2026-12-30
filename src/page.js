@@ -8,6 +8,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 
 const svg = (d, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const ICON = {
+  mic: (n) => '<svg viewBox="0 0 24 24"  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'.replace('<svg ', `<svg width="${n}" height="${n}" `),
   search: (s) => svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', s),
   book: (s) => svg('<path d="M12 7c-1.6-1.4-4-2-8-2v12c4 0 6.4.6 8 2 1.6-1.4 4-2 8-2V5c-4 0-6.4.6-8 2z"/><path d="M12 7v12"/>', s),
   globe: (s) => svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', s),
@@ -24,6 +25,8 @@ const FONTS = '<link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-
 const BAR = '<script src="https://flisk.si/assets/bar.js" data-product="Library" data-icon="search" data-accent="#b45309" data-text="Search an encyclopedia and read it, from the address bar." defer></script>';
 const ANALYTICS = '<script defer data-domain="library.flisk.si" src="https://flisk.sh/a.js"></script>';
 const FOOTER_JS = '<script src="https://flisk.si/assets/footer.js" defer></script>';
+// The microphone of the search box: public/voice-mic.js, a copy of flisk-sh/gel's.
+const MIC_JS = '<script src="/voice-mic.js" defer></script>';
 
 const CSS = `
 :root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#52565b;--line:#e7e2d9;--soft:#faf6ef;--acc:#b45309;--onacc:#fff;--link:#9a3f06;--ring:#b45309;--pill-line:#e7e2d9;--pill-bg:rgba(0,0,0,.03)}
@@ -38,6 +41,7 @@ h1,h2,h3,h4{font-weight:450;letter-spacing:-.016em}
 .box input[type=search]{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;background:transparent;color:inherit}
 .box .go{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--acc);cursor:pointer;flex:none}
 .box .go:hover{background:var(--soft)}
+.box .go[hidden]{display:none}.box .mic[aria-pressed=true]{background:var(--acc);color:var(--bg)}
 .logo{font-weight:450;font-size:22px;letter-spacing:-.016em;color:var(--fg);display:inline-flex;align-items:center;gap:6px}.logo span{color:var(--acc)}.logo svg{color:var(--acc)}.logo:hover{text-decoration:none}
 .home{display:flex;flex-direction:column;align-items:center;padding:44px 24px 20px;gap:22px}
 .home .logo{font-size:44px}.home form{width:min(620px,100%)}.home p.tag{margin:0;color:var(--mut);text-align:center;max-width:34rem}
@@ -133,10 +137,10 @@ ul.day li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding
 
 // `topic`: one word of the list in topics.js. The tracker sends it when the page closes, and never with Do Not Track.
 const shell = (title, body, { description, canonical, noindex = false, search = true, lang = 'en', topic = '' } = {}) =>
-  `<!doctype html><html lang="en"${topic ? ` data-flisk-topic="${topic}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${esc(title)}</title><meta name="description" content="${esc(description || 'library.flisk.si: search an encyclopedia and read the articles. Free, no sign-in, no tracking ads. Text from Wikipedia.')}">${noindex ? '<meta name="robots" content="noindex">' : ''}${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}<link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="icon" type="image/png" sizes="16x16" href="/icon-16.png">${search ? SEARCH_LINK : ''}${FONTS}${ANALYTICS}<style>${CSS}</style></head><body data-lang="${esc(lang)}">${BAR}${FOOTER_JS}${body}${LANG_JS}</body></html>`;
+  `<!doctype html><html lang="en"${topic ? ` data-flisk-topic="${topic}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${esc(title)}</title><meta name="description" content="${esc(description || 'library.flisk.si: search an encyclopedia and read the articles. Free, no sign-in, no tracking ads. Text from Wikipedia.')}">${noindex ? '<meta name="robots" content="noindex">' : ''}${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}<link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="icon" type="image/png" sizes="16x16" href="/icon-16.png">${search ? SEARCH_LINK : ''}${FONTS}${ANALYTICS}<style>${CSS}</style></head><body data-lang="${esc(lang)}">${BAR}${FOOTER_JS}${MIC_JS}${body}${LANG_JS}</body></html>`;
 
 const searchBox = (q, lang, autofocus = false) =>
-  `<form class="box" action="/" method="get" role="search"><input type="hidden" name="lang" value="${esc(lang)}"><input type="search" name="q" value="${esc(q)}" aria-label="Search the library" placeholder="Search articles" autocomplete="off" maxlength="200"${autofocus ? ' autofocus' : ''}><button class="go" type="submit" aria-label="Search">${ICON.search(20)}</button></form>`;
+  `<form class="box" action="/" method="get" role="search"><input type="hidden" name="lang" value="${esc(lang)}"><input type="search" name="q" value="${esc(q)}" aria-label="Search the library" placeholder="Search articles" autocomplete="off" maxlength="200"${autofocus ? ' autofocus' : ''}><button class="go mic" type="button" data-voice-mic data-voice-lang="${esc(lang)}" aria-label="Talk" hidden>${ICON.mic(20)}</button><button class="go" type="submit" aria-label="Search">${ICON.search(20)}</button></form>`;
 
 // The language pill: a globe and the current language (short code, or the native name for CJK). Its panel lists the
 // languages this site serves, in their own names. <details> keeps it working without script; the small script at the

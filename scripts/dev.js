@@ -17,5 +17,6 @@ const cache = {
 };
 
 const env = { PUBLIC_ORIGIN: `http://localhost:${port}` };
-Bun.serve({ port, idleTimeout: 30, fetch: (req) => handle(req, env, { cache }) });
+// Cloudflare answers the files in public/ itself; the pages need this one.
+Bun.serve({ port, idleTimeout: 30, fetch: (req) => new URL(req.url).pathname === '/voice-mic.js' ? new Response(Bun.file(new URL('../public/voice-mic.js', import.meta.url))) : handle(req, env, { cache }) });
 console.log(`library on http://localhost:${port} (live Wikipedia, in-memory cache)`);
